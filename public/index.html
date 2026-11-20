@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chat API Tester</title>
+<style>
+   :root {
+      --bg: #f6f7f9; --card: #fff; --text: #1d2330; --muted: #667085; --border: #dde1e7;
+      --get: #1a7f37; --post: #b35900; --ok: #1a7f37; --err: #c62828; --code: #f0f2f5;
+   }
+   @media (prefers-color-scheme: dark) {
+      :root {
+         --bg: #111418; --card: #1a1e24; --text: #e6e8eb; --muted: #98a2b3; --border: #2c323b;
+         --get: #4ac26b; --post: #f0a040; --ok: #4ac26b; --err: #ff6b6b; --code: #22272e;
+      }
+   }
+   * { box-sizing: border-box; }
+   body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
+   main { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+   h1 { font-size: 22px; margin: 0 0 4px; }
+   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 28px 0 8px; }
+   p.sub { color: var(--muted); margin: 0 0 16px; }
+   code, textarea, input.mono, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+   .vars { position: sticky; top: 0; z-index: 1; background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px 12px; }
+   .vars label { display: flex; flex-direction: column; gap: 2px; font-size: 12px; color: var(--muted); }
+   input, textarea { width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 8px; }
+   .route { background: var(--card); border: 1px solid var(--border); border-radius: 10px; margin-bottom: 8px; }
+   .route > summary { list-style: none; cursor: pointer; padding: 10px 12px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+   .route > summary::-webkit-details-marker { display: none; }
+   .method { font: 700 11px/1 ui-monospace, monospace; padding: 4px 6px; border-radius: 4px; min-width: 44px; text-align: center; color: #fff; }
+   .GET { background: var(--get); } .POST { background: var(--post); }
+   .path { font-family: ui-monospace, monospace; font-weight: 600; }
+   .desc { color: var(--muted); }
+   .body { padding: 0 12px 12px; display: grid; gap: 8px; }
+   .row { display: flex; gap: 8px; }
+   button { background: var(--text); color: var(--bg); border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 600; cursor: pointer; }
+   button.secondary { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+   .status { font-weight: 700; }
+   .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+   pre { background: var(--code); border-radius: 6px; padding: 10px; margin: 0; overflow: auto; max-height: 360px; white-space: pre-wrap; word-break: break-word; }
+   .hint { color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+   <h1>Chat API Tester</h1>
+   <p class="sub">Every route of the chat backend. <code>{{name}}</code> in a URL or body is replaced by the variable below. Ids from responses fill the variables automatically.</p>
+   <div class="vars" id="vars"></div>
+   <div id="routes"></div>
+</main>
+<script src="tester.js"></script>
+</body>
+</html>
