@@ -5,7 +5,8 @@ WORKDIR /usr/src/app
 COPY package*.json ./
 RUN npm ci
 
-COPY tsconfig.json ./
+COPY tsconfig*.json ./
+COPY ui ./ui
 COPY src ./src
 RUN npm run build
 
@@ -18,6 +19,7 @@ RUN npm ci --omit=dev
 
 COPY --from=build /usr/src/app/dist ./dist
 COPY public ./public
+COPY --from=build /usr/src/app/public/js ./public/js
 
 USER node
 

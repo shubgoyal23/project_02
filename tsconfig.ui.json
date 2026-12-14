@@ -1,0 +1,9 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".", "outDir": "public/js",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"], "types": [],
+    "sourceMap": false
+  },
+  "include": ["ui"]
+}

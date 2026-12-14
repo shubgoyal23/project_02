@@ -45,7 +45,7 @@ app.get("/ping", async (_req, res) => {
    res.send("pong");
 });
 
-// API tester page at "/" (public/ sits next to src/ and dist/)
+// Chat dashboard at "/" (public/ sits next to src/ and dist/)
 app.use(express.static(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "public")));
 
 // Paths follow the task spec (/chat/..., /user/...).

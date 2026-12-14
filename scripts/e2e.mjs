@@ -11,6 +11,14 @@ const s = Date.now().toString(36);
 const mk = async (n) => (await call("POST", "/user/create", { username: `${n}_${s}` })).json.data.id;
 const [a, b, c, d] = await Promise.all(["alice", "bob", "carol", "dave"].map(mk));
 
+let found = false;
+for (let offset = 0; !found; offset += 100) {
+  const directory = await call("GET", `/user?offset=${offset}`);
+  found = directory.json.data.some(u => u.id === a);
+  if (directory.json.data.length < 100) break;
+}
+check("directory lists users", found);
+
 // 1 create/get + race
 const [r1, r2] = await Promise.all([call("POST", "/chat/create", { userAId: a, userBId: b }), call("POST", "/chat/create", { userAId: b, userBId: a })]);
 check("concurrent create same chat", r1.json.data.chatId === r2.json.data.chatId && [r1.status, r2.status].sort().join() === "200,201", [r1, r2]);
@@ -33,6 +41,8 @@ check("object text 400", (await call("POST", `/chat/${chat}/message/send`, { sen
 // 3 get
 let g = await call("GET", `/chat/${chat}/messages?limit=50`);
 check("get ordered", g.json.data.messages.map((m) => m.text).join() === "m0,m1,m2,m3,m4" && g.json.data.nextCursor === null, g.json);
+g = await call("GET", `/chat/${chat}/messages?limit=5`);
+check("exact final page has no cursor", g.json.data.nextCursor === null, g.json);
 g = await call("GET", `/chat/${chat}/messages?limit=2`);
 check("page 1 newest", g.json.data.messages.map((m) => m.text).join() === "m3,m4", g.json);
 g = await call("GET", `/chat/${chat}/messages?limit=2&before=${g.json.data.nextCursor}`);

@@ -1,6 +1,7 @@
 const VARS = ["userA", "userB", "userC", "chatId", "groupId", "messageId"];
 
 const ROUTES = [
+   { group: "Users", method: "GET", path: "/user?offset=0", desc: "List users (100 per page)" },
    { group: "Users", method: "POST", path: "/user/create", desc: "Create a user (fills userA, then userB, then userC)",
      body: { username: "alice", displayName: "Alice" }, capture: "user" },
    { group: "Users", method: "GET", path: "/user/{{userA}}", desc: "Get a user" },

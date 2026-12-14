@@ -39,3 +39,11 @@ export const missingUserIds = async (ids: string[], db?: Queryable): Promise<str
    const found = new Set(rows.map((r) => r.id));
    return ids.filter((id) => !found.has(id));
 };
+
+export const listUsers = async (offset: number): Promise<User[]> => {
+   const rows = await query<UserRow>(
+      "SELECT * FROM users ORDER BY created_at, id LIMIT 100 OFFSET $1",
+      [offset]
+   );
+   return rows.map(toUser);
+};

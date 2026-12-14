@@ -98,7 +98,7 @@ export const listMessages = async (
    { limit, before }: { limit: number; before?: string }
 ): Promise<{ messages: Message[]; nextCursor: string | null }> => {
    const col = messagesCol(chatId);
-   let q = col.orderBy("createdAt", "desc").orderBy(FieldPath.documentId(), "desc").limit(limit);
+   let q = col.orderBy("createdAt", "desc").orderBy(FieldPath.documentId(), "desc").limit(limit + 1);
    if (before) {
       const cursor = await col.doc(before).get();
       if (!cursor.exists) throw new ApiError(404, "Cursor message not found");
@@ -106,9 +106,8 @@ export const listMessages = async (
    }
    const snap = await q.get();
    // fetched newest-first to get the latest page; returned oldest-first
-   const messages = snap.docs.map((d) => toMessage(chatId, d)).reverse();
-   const oldest = snap.docs[snap.docs.length - 1];
-   return { messages, nextCursor: snap.size === limit && oldest ? oldest.id : null };
+   const messages = snap.docs.slice(0, limit).map((d) => toMessage(chatId, d)).reverse();
+   return { messages, nextCursor: snap.size > limit ? messages[0]!.id : null };
 };
 
 /**

@@ -341,7 +341,9 @@ The schema is plain `CREATE … IF NOT EXISTS` SQL, so running it again does not
 | GET | `/user/:userId` | | Get a user |
 | GET | `/chat/:chatId/lastseen` | | Last seen of every member |
 | GET | `/ping` | | Health check (503 when Postgres is down) |
-| GET | `/` | | Browser API tester page |
+| GET | `/` | | Chat dashboard |
+| GET | `/tester.html` | | Browser API tester |
+| GET | `/user?offset=0` | | List up to 100 users in creation order |
 
 The example responses below are real output from the running server.
 
@@ -588,8 +590,9 @@ chat_backend/
 │       ├── ApiResponse.ts       # success envelope
 │       ├── asyncHandler.ts      # forwards async errors to the error handler
 │       └── validate.ts          # input validation helpers
-├── public/                      # browser API tester (served at /)
-├── scripts/e2e.mjs              # end-to-end test (41 checks)
+├── public/                      # dashboard assets and API tester
+├── ui/                          # strict TypeScript dashboard
+├── scripts/e2e.mjs              # end-to-end test (43 checks)
 ├── Dockerfile                   # two-stage production image with health check
 ├── docker-compose.yml           # Postgres + Firestore emulator + app
 ├── .env.example
@@ -609,7 +612,6 @@ chat_backend/
 ### Option A: run the app locally (recommended for review)
 
 ```bash
-cd chat_backend
 cp .env.example .env
 docker compose up -d postgres firestore   # PostgreSQL 17 + Firestore emulator
 npm install
@@ -621,7 +623,6 @@ The first run downloads the Firestore emulator image, which is large and can tak
 ### Option B: everything in Docker
 
 ```bash
-cd chat_backend
 docker compose up --build                 # http://localhost:4000
 ```
 
@@ -660,9 +661,21 @@ In `.env`, leave `FIRESTORE_EMULATOR_HOST` empty, set `FIREBASE_PROJECT_ID`, and
 
 ## 12. Testing
 
+### Chat dashboard
+
+Open [Relay](http://localhost:4000). Use the profile menu to create or switch users. Create two users, then select **+** to start a direct chat or a group. Click any message to inspect receipts or your own messages to edit or delete them. The details panel shows members, group controls and last-seen times.
+
+For sample conversations on an **empty** local Compose database, run `node scripts/demo.mjs` after the API starts and before creating users or running tests. This optional script targets only the local Compose ports and project. The Firestore emulator loses its data on restart.
+
+The dashboard polls every 10 seconds while visible. It marks visible messages as read and advances the active user's last-seen position. The profile switcher uses the existing ID-based API. Anyone with access can select any user, so keep this demo on a trusted local network. Add authentication and enforce membership on reads before public deployment.
+
+`npm run dev` compiles the dashboard before starting the server. Run `npm run dev:ui` in another terminal to watch dashboard source changes. Refresh the page after a rebuild.
+
+The profile illustrations are customized color and feature combinations from [Micah Lanier’s Avatar Illustration System](https://www.figma.com/community/file/829741575478342595), generated with DiceBear under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 ### Browser tester
 
-Open **http://localhost:4000**. The page lists every route with its HTTP method, lets you edit the URL and JSON body, and shows the status, response time and response.
+Open **http://localhost:4000/tester.html**. The page lists every route with its HTTP method, lets you edit the URL and JSON body, and shows the status, response time and response.
 
 - Ids returned by the API are saved into variables automatically: creating users fills `userA`, `userB` and `userC`; creating a chat fills `chatId`; sending a message fills `messageId`.
 - Those variables are used as `{{userA}}` in the other requests, so you can go from top to bottom without copying ids.
@@ -675,7 +688,7 @@ With the server running (Option A or B):
 npm run test:e2e           # BASE_URL=http://localhost:4000 by default
 ```
 
-It runs **41 checks** against the real Postgres and Firestore emulator, including:
+It runs **43 checks** against the real Postgres and Firestore emulator, including:
 
 - **Create chat:** two *concurrent* requests (A→B and B→A) return the same chat (one 201, one 200); self-chat, unknown users and invalid ids are rejected.
 - **Send:** members only; empty text and non-string text (`{"$ne":1}`) are rejected.

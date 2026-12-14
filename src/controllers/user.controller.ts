@@ -2,7 +2,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { bodyOf, intInRange, str, uuid } from "../utils/validate.js";
-import { createUser, findUserById } from "../models/user.model.js";
+import { createUser, findUserById, listUsers } from "../models/user.model.js";
 import { listUserChats } from "../models/chat.model.js";
 
 const USERNAME_RE = /^[a-zA-Z0-9_.]{3,32}$/;
@@ -37,3 +37,8 @@ const getUserChats = asyncHandler<{ userId: string }>(async (req, res) => {
 });
 
 export { registerUser, getUser, getUserChats };
+
+export const getUsers = asyncHandler(async (req, res) => {
+   const offset = intInRange(req.query.offset, "offset", { min: 0, max: 100_000, fallback: 0 });
+   return res.json(new ApiResponse(200, await listUsers(offset), "Users fetched"));
+});
